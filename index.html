@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="tl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Anonymous Valentine Message</title>
+
+    <style>
+      :root {
+        --card: #ffffffee;
+        --text: #111827;
+        --muted: #6b7280;
+        --accent: #e11d48;
+        --shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+        --radius: 22px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family:
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Arial;
+        padding: 24px;
+        overflow: hidden;
+        color: #fff;
+
+        background: linear-gradient(135deg, #7f1d1d, #b91c1c, #e11d48, #fb7185);
+      }
+
+      .wrap {
+        width: min(720px, 100%);
+      }
+
+      .card {
+        background: var(--card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(10px);
+        overflow: hidden;
+        position: relative;
+        z-index: 2;
+        color: var(--text);
+      }
+
+      .topbar {
+        padding: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .badge {
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(225, 29, 72, 0.1);
+        color: var(--accent);
+        font-weight: 600;
+        font-size: 13px;
+      }
+
+      .stamp {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .content {
+        padding: 22px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+      }
+
+      .unlock-box {
+        padding: 16px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.7);
+        border: 1px solid rgba(17, 24, 39, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .unlock-box input {
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid rgba(17, 24, 39, 0.2);
+      }
+
+      .unlock-btn {
+        padding: 10px;
+        border: none;
+        border-radius: 10px;
+        background: var(--accent);
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .error-msg {
+        font-size: 12px;
+        color: #dc2626;
+        display: none;
+      }
+
+      .message {
+        padding: 18px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba(17, 24, 39, 0.08);
+        transition: 0.4s ease;
+      }
+
+      .locked {
+        filter: blur(6px);
+        pointer-events: none;
+        user-select: none;
+      }
+
+      .signature {
+        margin-top: 12px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .footer {
+        padding: 14px 22px;
+        border-top: 1px dashed rgba(225, 29, 72, 0.3);
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      .btn {
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: none;
+        background: rgba(225, 29, 72, 0.15);
+        color: var(--accent);
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      /* Cute floating emojis */
+      .cute-bg {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 0;
+      }
+
+      .cute-item {
+        position: absolute;
+        animation: floatCute linear infinite;
+        opacity: 0.8;
+      }
+
+      @keyframes floatCute {
+        0% {
+          transform: translateY(110vh) rotate(0deg);
+          opacity: 0;
+        }
+        10% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-10vh) rotate(360deg);
+          opacity: 0;
+        }
+      }
+
+      /* Falling rain */
+      .fall-item {
+        position: fixed;
+        top: -40px;
+        pointer-events: none;
+        animation: fallDown linear forwards;
+        z-index: 1;
+      }
+
+      @keyframes fallDown {
+        to {
+          transform: translateY(110vh);
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="wrap">
+      <section class="card">
+        <div class="topbar">
+          <div class="badge">Anonymous Note</div>
+          <div class="stamp" id="dateStamp"></div>
+        </div>
+
+        <div class="content">
+          <h1>Hi Gerica 🙂</h1>
+
+          <div class="unlock-box" id="unlockBox">
+            <label>🔐 Enter your middle name to unlock the message</label>
+            <input
+              type="text"
+              id="answerInput"
+              placeholder="Type your middle name..."
+            />
+            <button class="unlock-btn" onclick="unlockMessage()">
+              Unlock 💌
+            </button>
+            <div class="error-msg" id="errorMsg">
+              parang lang to kay Gerica👀, wag kana maki chismiss
+            </div>
+          </div>
+
+          <div class="message locked" id="messageBox">
+            <p id="messageText">
+              Alam mo ba? May isang tao na lagi kang iniisip.
+            </p>
+            <div class="signature">— ^_^</div>
+          </div>
+        </div>
+
+        <div class="footer">
+          <button class="btn" onclick="prevMessage()">Previous</button>
+          <button class="btn" onclick="nextMessage()">Next</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Cute emoji background -->
+    <div class="cute-bg" id="cuteBg"></div>
+
+    <script>
+      // Date
+      document.getElementById("dateStamp").textContent =
+        new Date().toLocaleDateString(undefined, {
+          month: "short",
+          day: "2-digit",
+        });
+
+      // Unlock
+      const correctAnswer = "sorra";
+      const messageBox = document.getElementById("messageBox");
+
+      function unlockMessage() {
+        const input = document
+          .getElementById("answerInput")
+          .value.trim()
+          .toLowerCase();
+        const errorMsg = document.getElementById("errorMsg");
+        const unlockBox = document.getElementById("unlockBox");
+
+        if (input === correctAnswer) {
+          messageBox.classList.remove("locked");
+          errorMsg.style.display = "none";
+          unlockBox.remove();
+        } else {
+          errorMsg.style.display = "block";
+        }
+      }
+
+      // Messages
+      const versions = [
+        "May Boyfriend kana ba? Kung meron wag mo nalang to ipabasa sa kanya HAHAHAHAHAHAHA",
+        "Alam mo ba? May isang tao na lagi kang iniisip. 🤫",
+        "Pssst… meron may CRUSH sa’yo na hindi mo pa kilala. 😉",
+        "Hindi ko man masabi sa'yo ngayon, pero may espesyal kang lugar sa puso ko. 💛 💘",
+        "May secret admirer ka… at hindi ako makapigil ngumiti tuwing naiisip kita. 😏",
+      ];
+
+      let idx = 0;
+
+      function nextMessage() {
+        idx = (idx + 1) % versions.length;
+        document.getElementById("messageText").innerText = versions[idx];
+      }
+
+      function prevMessage() {
+        idx = (idx - 1 + versions.length) % versions.length;
+        document.getElementById("messageText").innerText = versions[idx];
+      }
+
+      /* 🌸 RAINING FLOWERS & HEARTS */
+      function createFallingItem() {
+        const symbols = ["💖", "🌸", "🌹", "🌷"];
+        const item = document.createElement("div");
+        item.classList.add("fall-item");
+        item.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+        item.style.left = Math.random() * 100 + "vw";
+        item.style.fontSize = 18 + Math.random() * 28 + "px";
+        item.style.animationDuration = 4 + Math.random() * 4 + "s";
+        document.body.appendChild(item);
+        setTimeout(() => item.remove(), 8000);
+      }
+      setInterval(createFallingItem, 400);
+
+      /* 💖 Cute Emoji Background */
+      function createCuteEmoji() {
+        const emojis = ["💖", "💕", "🥰", "😍", "💘", "🌸", "✨", "😘"];
+        const item = document.createElement("div");
+        item.classList.add("cute-item");
+        item.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+        item.style.left = Math.random() * 100 + "vw";
+        item.style.fontSize = 18 + Math.random() * 28 + "px";
+        item.style.animationDuration = 6 + Math.random() * 6 + "s";
+        document.getElementById("cuteBg").appendChild(item);
+        setTimeout(() => item.remove(), 12000);
+      }
+      setInterval(createCuteEmoji, 800);
+    </script>
+  </body>
+</html>
